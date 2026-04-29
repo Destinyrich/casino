@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ByteBets - Crypto Casino</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --gold-dim: #B8960C;
+    --green: #00FF88;
+    --green-dim: #00AA55;
+    --red: #FF4444;
+    --bg-dark: #080B14;
+    --bg-card: #0E1420;
+    --bg-card2: #141B2D;
+    --border: rgba(255,215,0,0.15);
+    --border-glow: rgba(255,215,0,0.4);
+    --text: #E8EAF0;
+    --text-muted: #6B7280;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background: var(--bg-dark); color: var(--text); font-family: 'Rajdhani', sans-serif; min-height:100vh; overflow-x:hidden; }
+
+  /* STARFIELD BG */
+  body::before {
+    content:'';position:fixed;inset:0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(255,215,0,0.03) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(0,255,136,0.03) 0%, transparent 60%);
+    pointer-events:none;z-index:0;
+  }
+
+  /* NAV */
+  nav {
+    position:sticky;top:0;z-index:100;
+    background: rgba(8,11,20,0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    display:flex;align-items:center;justify-content:space-between;
+    padding: 0 2rem; height:64px;
+  }
+  .logo { font-family:'Orbitron',monospace; font-size:1.4rem; font-weight:900; color:var(--gold); letter-spacing:2px; }
+  .logo span { color: var(--green); }
+  .nav-links { display:flex;gap:2rem; }
+  .nav-links a { color:var(--text-muted); text-decoration:none; font-size:0.9rem; font-weight:600; letter-spacing:1px; text-transform:uppercase; cursor:pointer; transition:color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color:var(--gold); }
+  .nav-right { display:flex;align-items:center;gap:1rem; }
+  .balance-bar {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius:8px;
+    padding:6px 14px;
+    display:flex;align-items:center;gap:8px;
+    font-size:0.85rem;
+  }
+  .balance-bar .bal { font-weight:700; color:var(--gold); font-family:'Orbitron',monospace; }
+  .crypto-badge {
+    background: rgba(255,215,0,0.1);
+    color:var(--gold);
+    font-size:0.75rem;
+    padding:2px 8px;
+    border-radius:4px;
+    font-weight:600;
+    cursor:pointer;
+    border: 1px solid var(--border);
+  }
+  .btn { font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:1px; cursor:pointer; border:none; border-radius:6px; transition: all 0.2s; }
+  .btn-gold { background:var(--gold); color:#000; padding:8px 20px; font-size:0.9rem; }
+  .btn-gold:hover { background:#FFE44D; transform:translateY(-1px); }
+  .btn-outline { background:transparent; color:var(--gold); border:1px solid var(--border-glow); padding:8px 20px; font-size:0.9rem; }
+  .btn-outline:hover { background:rgba(255,215,0,0.1); }
+
+  /* PAGE SECTIONS */
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* HERO */
+  .hero {
+    text-align:center; padding:5rem 2rem 3rem;
+    position:relative;
+  }
+  .hero h1 { font-family:'Orbitron',monospace; font-size:3.5rem; font-weight:900; line-height:1.1; margin-bottom:1rem; }
+  .hero h1 .accent { color:var(--gold); }
+  .hero h1 .accent2 { color:var(--green); }
+  .hero p { font-size:1.2rem; color:var(--text-muted); max-width:600px;margin:0 auto 2rem; line-height:1.6; }
+  .hero-btns { display:flex;gap:1rem;justify-content:center;flex-wrap:wrap; }
+  .btn-hero { font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:1.5px; cursor:pointer; border:none; border-radius:8px; padding:14px 36px; font-size:1rem; transition:all 0.2s; }
+  .btn-hero-gold { background:var(--gold); color:#000; }
+  .btn-hero-gold:hover { background:#FFE44D; transform:translateY(-2px); box-shadow:0 8px 24px rgba(255,215,0,0.3); }
+  .btn-hero-ghost { background:transparent; color:var(--green); border:1px solid rgba(0,255,136,0.3); }
+  .btn-hero-ghost:hover { background:rgba(0,255,136,0.1); }
+
+  /* CRYPTO TICKER */
+  .crypto-ticker {
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 2rem;
+    display:flex; gap:2rem; justify-content:center; flex-wrap:wrap;
+  }
+  .ticker-item { display:flex;align-items:center;gap:8px; font-size:0.85rem; }
+  .ticker-icon { font-size:1rem; }
+  .ticker-name { color:var(--text-muted); font-weight:600; }
+  .ticker-val { color:var(--gold); font-weight:700; font-family:'Orbitron',monospace; font-size:0.8rem; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display:flex;justify-content:center;gap:3rem;flex-wrap:wrap;
+    padding:2rem;
+  }
+  .stat { text-align:center; }
+  .stat-val { font-family:'Orbitron',monospace; font-size:1.8rem; font-weight:700; color:var(--gold); }
+  .stat-label { font-size:0.8rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; }
+
+  /* GAMES GRID */
+  .section { padding:2rem; max-width:1200px; margin:0 auto; }
+  .section-title { font-family:'Orbitron',monospace; font-size:1.1rem; font-weight:700; color:var(--gold); letter-spacing:2px; text-transform:uppercase; margin-bottom:1.5rem; display:flex;align-items:center;gap:12px; }
+  .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  .games-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:1rem; }
+  .game-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius:12px;
+    padding:1.5rem 1rem;
+    text-align:center;
+    cursor:pointer;
+    transition:all 0.2s;
+    position:relative;
+    overflow:hidden;
+  }
+  .game-card::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(135deg, transparent 60%, rgba(255,215,0,0.04));
+    opacity:0; transition:opacity 0.2s;
+  }
+  .game-card:hover { border-color:var(--border-glow); transform:translateY(-3px); }
+  .game-card:hover::before { opacity:1; }
+  .game-icon { font-size:2.5rem; margin-bottom:0.75rem; display:block; }
+  .game-name { font-family:'Orbitron',monospace; font-size:0.85rem; font-weight:700; color:var(--gold); margin-bottom:0.25rem; }
+  .game-rtp { font-size:0.75rem; color:var(--text-muted); }
+  .game-tag { position:absolute;top:10px;right:10px; background:var(--green); color:#000; font-size:0.6rem; font-weight:700; padding:2px 6px; border-radius:3px; letter-spacing:1px; }
+
+  /* GAME MODAL */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:200; align-items:center; justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    border-radius:16px;
+    width:min(520px,95vw);
+    max-height:90vh;
+    overflow-y:auto;
+    padding:2rem;
+    position:relative;
+  }
+  .modal-close { position:absolute;top:1rem;right:1rem; background:transparent; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer; }
+  .modal-close:hover { color:var(--gold); }
+  .modal-title { font-family:'Orbitron',monospace; font-size:1.2rem; font-weight:700; color:var(--gold); margin-bottom:1.5rem; }
+
+  /* GAME UI */
+  .game-display {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius:10px;
+    padding:2rem;
+    text-align:center;
+    margin-bottom:1.5rem;
+    min-height:140px;
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:0.75rem;
+  }
+  .game-result { font-size:4rem; }
+  .game-result-text { font-family:'Orbitron',monospace; font-size:1rem; font-weight:700; }
+  .win { color:var(--green); }
+  .lose { color:var(--red); }
+
+  .bet-controls { display:flex;flex-direction:column;gap:1rem; }
+  .bet-row { display:flex;align-items:center;gap:0.75rem; flex-wrap:wrap; }
+  .bet-input {
+    flex:1; min-width:100px;
+    background: var(--bg-dark); border:1px solid var(--border);
+    border-radius:6px; color:var(--gold); font-family:'Orbitron',monospace;
+    font-size:0.9rem; padding:10px 14px; outline:none;
+  }
+  .bet-input:focus { border-color:var(--border-glow); }
+  .bet-quick { display:flex;gap:6px;flex-wrap:wrap; }
+  .bet-q { background:var(--bg-card2); border:1px solid var(--border); color:var(--text-muted); font-size:0.75rem; padding:5px 10px; border-radius:4px; cursor:pointer; font-family:'Rajdhani',sans-serif; font-weight:600; }
+  .bet-q:hover { border-color:var(--border-glow); color:var(--gold); }
+  .crypto-select {
+    background: var(--bg-dark); border:1px solid var(--border);
+    border-radius:6px; color:var(--gold); font-size:0.85rem;
+    padding:10px 14px; cursor:pointer; outline:none;
+    font-family:'Rajdhani',sans-serif; font-weight:600;
+  }
+  .play-btn {
+    width:100%; padding:14px; font-family:'Orbitron',monospace;
+    font-size:0.9rem; font-weight:700; letter-spacing:2px;
+    background: var(--gold); color:#000; border:none;
+    border-radius:8px; cursor:pointer; transition:all 0.2s;
+  }
+  .play-btn:hover { background:#FFE44D; transform:translateY(-1px); }
+  .play-btn:active { transform:translateY(0); }
+  .play-btn:disabled { background:var(--text-muted); cursor:not-allowed; transform:none; }
+
+  /* DICE SPECIFIC */
+  .dice-face {
+    width:80px; height:80px; background:var(--bg-card2);
+    border:2px solid var(--border-glow); border-radius:12px;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:2.5rem; font-family:'Orbitron',monospace; font-weight:700;
+    color:var(--gold);
+  }
+  .prediction-row { display:flex;align-items:center;gap:1rem;flex-wrap:wrap; }
+  .pred-btn { flex:1; padding:10px; border:1px solid var(--border); background:var(--bg-dark); color:var(--text-muted); border-radius:6px; cursor:pointer; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.9rem; transition:all 0.2s; }
+  .pred-btn.selected { border-color:var(--gold); background:rgba(255,215,0,0.1); color:var(--gold); }
+
+  /* SLOTS */
+  .slots-reels { display:flex;gap:8px;justify-content:center;margin-bottom:1rem; }
+  .slot-reel {
+    width:70px; height:80px; background:var(--bg-dark);
+    border:2px solid var(--border); border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:2rem; overflow:hidden;
+  }
+  .slot-reel.spinning { animation: spin-reel 0.1s linear infinite; }
+  @keyframes spin-reel { 0%{transform:translateY(0)} 50%{transform:translateY(-5px)} 100%{transform:translateY(0)} }
+
+  /* CRASH */
+  .crash-graph { position:relative; height:120px; background:var(--bg-dark); border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:1rem; }
+  .crash-line { position:absolute; bottom:0; left:0; width:0; height:2px; background:var(--green); transition:none; }
+  .crash-mult { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-family:'Orbitron',monospace; font-size:2rem; font-weight:900; color:var(--green); }
+  .crash-mult.crashed { color:var(--red); }
+
+  /* ROULETTE */
+  .roulette-wheel { font-size:5rem; display:block; margin-bottom:0.5rem; }
+  .roulette-bet-types { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:1rem; }
+  .rb-btn { padding:8px; border:1px solid var(--border); background:var(--bg-dark); color:var(--text-muted); border-radius:6px; cursor:pointer; font-size:0.75rem; font-weight:600; text-align:center; transition:all 0.2s; }
+  .rb-btn.selected { border-color:var(--gold); background:rgba(255,215,0,0.1); color:var(--gold); }
+  .rb-btn.red-btn { border-color:rgba(255,68,68,0.4); }
+  .rb-btn.red-btn.selected { border-color:var(--red); background:rgba(255,68,68,0.1); color:var(--red); }
+  .rb-btn.black-btn { border-color:rgba(255,255,255,0.2); }
+
+  /* COIN FLIP */
+  .coin { font-size:5rem; display:inline-block; transition:transform 0.5s; }
+  .coin.flip { animation: coinflip 0.6s ease; }
+  @keyframes coinflip { 0%{transform:rotateY(0)} 50%{transform:rotateY(1800deg) scale(1.2)} 100%{transform:rotateY(3600deg)} }
+
+  /* PLINKO */
+  .plinko-board { background:var(--bg-dark); border:1px solid var(--border); border-radius:8px; padding:1rem; text-align:center; margin-bottom:1rem; }
+  .plinko-ball { font-size:1.5rem; display:inline-block; }
+  .plinko-pegs { color:var(--text-muted); font-size:0.75rem; letter-spacing:4px; margin:0.5rem 0; }
+  .plinko-buckets { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; }
+  .plinko-bucket { background:var(--bg-card2); border:1px solid var(--border); border-radius:4px; padding:4px 8px; font-size:0.7rem; font-weight:700; color:var(--text-muted); }
+  .plinko-bucket.hot { border-color:var(--gold); color:var(--gold); }
+
+  /* REFERRAL */
+  .ref-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:1.5rem; margin-bottom:1rem; }
+  .ref-code-display {
+    background:var(--bg-dark); border:1px solid var(--border-glow);
+    border-radius:8px; padding:1rem 1.5rem;
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    margin-bottom:1rem;
+  }
+  .ref-code { font-family:'Orbitron',monospace; font-size:1.3rem; font-weight:700; color:var(--gold); letter-spacing:3px; }
+  .copy-btn { background:var(--gold); color:#000; border:none; border-radius:6px; padding:8px 16px; font-weight:700; cursor:pointer; font-size:0.85rem; white-space:nowrap; }
+  .copy-btn:hover { background:#FFE44D; }
+  .ref-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1rem; }
+  .ref-stat { background:var(--bg-dark); border-radius:8px; padding:1rem; text-align:center; border:1px solid var(--border); }
+  .ref-stat-val { font-family:'Orbitron',monospace; font-size:1.4rem; font-weight:700; color:var(--gold); }
+  .ref-stat-label { font-size:0.75rem; color:var(--text-muted); margin-top:4px; }
+  .tier-row { display:flex;align-items:center;gap:1rem;padding:12px 0;border-bottom:1px solid var(--border); }
+  .tier-row:last-child { border-bottom:none; }
+  .tier-badge { background:rgba(255,215,0,0.1); color:var(--gold); border:1px solid var(--border); padding:4px 10px; border-radius:4px; font-size:0.75rem; font-weight:700; min-width:60px; text-align:center; }
+  .tier-info { flex:1; font-size:0.85rem; color:var(--text-muted); }
+  .tier-rate { font-weight:700; color:var(--green); font-size:0.95rem; }
+
+  /* WALLET */
+  .wallet-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1rem; }
+  .crypto-wallet-card { background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:1.25rem; }
+  .cw-icon { font-size:1.8rem; margin-bottom:0.5rem; }
+  .cw-name { font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; }
+  .cw-amount { font-family:'Orbitron',monospace; font-size:1.1rem; font-weight:700; color:var(--gold); margin:4px 0; }
+  .cw-usd { font-size:0.8rem; color:var(--text-muted); }
+  .wallet-actions { display:flex;gap:8px;margin-top:1rem; }
+  .wa-btn { flex:1; padding:8px; border-radius:6px; font-weight:700; font-size:0.8rem; cursor:pointer; border:none; }
+  .wa-dep { background:var(--green); color:#000; }
+  .wa-wit { background:transparent; border:1px solid var(--border); color:var(--text-muted); }
+
+  /* RECENT BETS */
+  .bet-feed { display:flex;flex-direction:column;gap:6px; }
+  .bet-item { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:10px 14px; display:flex;align-items:center;gap:1rem;font-size:0.85rem; }
+  .bet-user { color:var(--text-muted); min-width:80px; }
+  .bet-game { color:var(--text); font-weight:600; flex:1; }
+  .bet-amount { font-family:'Orbitron',monospace; font-size:0.8rem; color:var(--gold); }
+  .bet-payout { font-weight:700; }
+  .bet-payout.win { color:var(--green); }
+  .bet-payout.lose { color:var(--red); }
+
+  /* NOTIFICATION */
+  .notif {
+    position:fixed; top:80px; right:20px; z-index:500;
+    background:var(--bg-card); border:1px solid var(--border-glow);
+    border-radius:10px; padding:12px 18px;
+    font-size:0.9rem; font-weight:600;
+    transform:translateX(120%); transition:transform 0.3s;
+    display:flex;align-items:center;gap:10px;
+  }
+  .notif.show { transform:translateX(0); }
+  .notif.win-notif { border-color:rgba(0,255,136,0.5); }
+  .notif.lose-notif { border-color:rgba(255,68,68,0.5); }
+
+  /* FOOTER */
+  footer { background:var(--bg-card); border-top:1px solid var(--border); padding:2rem; text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:3rem; }
+  footer .logo { font-size:1rem; display:block; margin-bottom:0.5rem; }
+  .disclaimer { color:var(--text-muted); font-size:0.7rem; margin-top:0.5rem; opacity:0.6; }
+
+  @media(max-width:600px) {
+    .hero h1 { font-size:2rem; }
+    nav { padding:0 1rem; }
+    .nav-links { display:none; }
+    .section { padding:1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Byte<span>Bets</span></div>
+  <div class="nav-links">
+    <a onclick="showPage('home')" class="active" id="nav-home">Casino</a>
+    <a onclick="showPage('games')" id="nav-games">Games</a>
+    <a onclick="showPage('referral')" id="nav-referral">Referral</a>
+    <a onclick="showPage('wallet')" id="nav-wallet">Wallet</a>
+  </div>
+  <div class="nav-right">
+    <div class="balance-bar">
+      <span style="color:var(--text-muted);font-size:0.8rem;">Balance:</span>
+      <span class="bal" id="balance-display">1,000.00</span>
+      <span class="crypto-badge" onclick="cycleCrypto()" id="active-crypto">BTC</span>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGES -->
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1>Play. <span class="accent">Win.</span> <span class="accent2">Repeat.</span></h1>
+    <p>The premier crypto casino. Bet with BTC, ETH, LTC, XRP, SOL & USDT. Provably fair games, instant payouts.</p>
+    <div class="hero-btns">
+      <button class="btn-hero btn-hero-gold" onclick="showPage('games')">Play Now</button>
+      <button class="btn-hero btn-hero-ghost" onclick="showPage('referral')">Earn Referrals</button>
+    </div>
+  </div>
+
+  <div class="crypto-ticker">
+    <div class="ticker-item"><span class="ticker-icon">₿</span><span class="ticker-name">BTC</span><span class="ticker-val">$67,420</span></div>
+    <div class="ticker-item"><span class="ticker-icon">Ξ</span><span class="ticker-name">ETH</span><span class="ticker-val">$3,812</span></div>
+    <div class="ticker-item"><span class="ticker-icon">◎</span><span class="ticker-name">LTC</span><span class="ticker-val">$94.20</span></div>
+    <div class="ticker-item"><span class="ticker-icon">✕</span><span class="ticker-name">XRP</span><span class="ticker-val">$0.582</span></div>
+    <div class="ticker-item"><span class="ticker-icon">◉</span><span class="ticker-name">SOL</span><span class="ticker-val">$178.50</span></div>
+    <div class="ticker-item"><span class="ticker-icon">$</span><span class="ticker-name">USDT</span><span class="ticker-val">$1.000</span></div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-val">$4.2M</div><div class="stat-label">Total Paid Out</div></div>
+    <div class="stat"><div class="stat-val">18,400</div><div class="stat-label">Players Online</div></div>
+    <div class="stat"><div class="stat-val">6</div><div class="stat-label">Crypto Accepted</div></div>
+    <div class="stat"><div class="stat-val">97%</div><div class="stat-label">Max RTP</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Featured Games</div>
+    <div class="games-grid">
+      <div class="game-card" onclick="openGame('dice')"><span class="game-tag">HOT</span><span class="game-icon">🎲</span><div class="game-name">Dice Roll</div><div class="game-rtp">RTP: 97%</div></div>
+      <div class="game-card" onclick="openGame('coin')"><span class="game-icon">🪙</span><div class="game-name">Coin Flip</div><div class="game-rtp">RTP: 96%</div></div>
+      <div class="game-card" onclick="openGame('crash')"><span class="game-tag">LIVE</span><span class="game-icon">📈</span><div class="game-name">Crash</div><div class="game-rtp">RTP: 96%</div></div>
+      <div class="game-card" onclick="openGame('slots')"><span class="game-icon">🎰</span><div class="game-name">Slots</div><div class="game-rtp">RTP: 95%</div></div>
+      <div class="game-card" onclick="openGame('roulette')"><span class="game-icon">🎡</span><div class="game-name">Roulette</div><div class="game-rtp">RTP: 97.3%</div></div>
+      <div class="game-card" onclick="openGame('plinko')"><span class="game-tag">NEW</span><span class="game-icon">🔵</span><div class="game-name">Plinko</div><div class="game-rtp">RTP: 96%</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Live Bets</div>
+    <div class="bet-feed" id="live-feed"></div>
+  </div>
+</div>
+
+<!-- GAMES PAGE -->
+<div class="page" id="page-games">
+  <div class="section">
+    <div class="section-title">All Games</div>
+    <div class="games-grid">
+      <div class="game-card" onclick="openGame('dice')"><span class="game-tag">HOT</span><span class="game-icon">🎲</span><div class="game-name">Dice Roll</div><div class="game-rtp">RTP: 97% · Classic</div></div>
+      <div class="game-card" onclick="openGame('coin')"><span class="game-icon">🪙</span><div class="game-name">Coin Flip</div><div class="game-rtp">RTP: 96% · Simple</div></div>
+      <div class="game-card" onclick="openGame('crash')"><span class="game-tag">LIVE</span><span class="game-icon">📈</span><div class="game-name">Crash</div><div class="game-rtp">RTP: 96% · Risky</div></div>
+      <div class="game-card" onclick="openGame('slots')"><span class="game-icon">🎰</span><div class="game-name">Slots</div><div class="game-rtp">RTP: 95% · Jackpot</div></div>
+      <div class="game-card" onclick="openGame('roulette')"><span class="game-icon">🎡</span><div class="game-name">Roulette</div><div class="game-rtp">RTP: 97.3% · Strategy</div></div>
+      <div class="game-card" onclick="openGame('plinko')"><span class="game-tag">NEW</span><span class="game-icon">🔵</span><div class="game-name">Plinko</div><div class="game-rtp">RTP: 96% · Luck</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- REFERRAL PAGE -->
+<div class="page" id="page-referral">
+  <div class="section">
+    <div class="section-title">Referral Program</div>
+
+    <div class="ref-card">
+      <div style="margin-bottom:1rem;">
+        <div style="font-size:1.1rem;font-weight:700;color:var(--gold);margin-bottom:0.25rem;">Your Referral Code</div>
+        <div style="font-size:0.85rem;color:var(--text-muted);">Share your code and earn commission on every bet your referrals make.</div>
+      </div>
+      <div class="ref-code-display">
+        <span class="ref-code" id="ref-code-display">BYTE-7XK9M</span>
+        <button class="copy-btn" onclick="copyRefCode()">Copy Code</button>
+      </div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <button class="btn btn-outline" style="flex:1;padding:10px;font-size:0.85rem;" onclick="shareRef('twitter')">Share on X</button>
+        <button class="btn btn-outline" style="flex:1;padding:10px;font-size:0.85rem;" onclick="shareRef('telegram')">Telegram</button>
+        <button class="btn btn-outline" style="flex:1;padding:10px;font-size:0.85rem;" onclick="shareRef('link')">Copy Link</button>
+      </div>
+      <div class="ref-stats">
+        <div class="ref-stat"><div class="ref-stat-val" id="ref-count">14</div><div class="ref-stat-label">Total Referrals</div></div>
+        <div class="ref-stat"><div class="ref-stat-val" id="ref-earned">0.0342</div><div class="ref-stat-label">BTC Earned</div></div>
+        <div class="ref-stat"><div class="ref-stat-val">5%</div><div class="ref-stat-label">Commission Rate</div></div>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <div style="font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:1rem;">Commission Tiers</div>
+      <div class="tier-row"><div class="tier-badge">Bronze</div><div class="tier-info">1–9 referrals</div><div class="tier-rate">5% commission</div></div>
+      <div class="tier-row"><div class="tier-badge">Silver</div><div class="tier-info">10–49 referrals</div><div class="tier-rate">7.5% commission</div></div>
+      <div class="tier-row"><div class="tier-badge">Gold</div><div class="tier-info">50–199 referrals</div><div class="tier-rate">10% commission</div></div>
+      <div class="tier-row"><div class="tier-badge" style="background:rgba(0,255,136,0.1);color:var(--green);border-color:rgba(0,255,136,0.3);">Diamond</div><div class="tier-info">200+ referrals</div><div class="tier-rate">15% commission</div></div>
+    </div>
+
+    <div class="ref-card">
+      <div style="font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:1rem;">Enter a Referral Code</div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <input type="text" placeholder="Enter code (e.g. BYTE-XXXXX)" id="ref-input" style="flex:1;background:var(--bg-dark);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:10px 14px;font-size:0.9rem;outline:none;min-width:140px;">
+        <button class="btn btn-gold" onclick="applyRefCode()" style="padding:10px 20px;">Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WALLET PAGE -->
+<div class="page" id="page-wallet">
+  <div class="section">
+    <div class="section-title">Wallet</div>
+    <div class="wallet-grid">
+      <div class="crypto-wallet-card">
+        <div class="cw-icon">₿</div>
+        <div class="cw-name">Bitcoin</div>
+        <div class="cw-amount" id="bal-btc">0.0148</div>
+        <div class="cw-usd">≈ $997.42</div>
+        <div class="wallet-actions"><button class="wa-btn wa-dep" onclick="depositAction('BTC')">Deposit</button><button class="wa-btn wa-wit" onclick="withdrawAction('BTC')">Withdraw</button></div>
+      </div>
+      <div class="crypto-wallet-card">
+        <div class="cw-icon">Ξ</div>
+        <div class="cw-name">Ethereum</div>
+        <div class="cw-amount" id="bal-eth">0.2614</div>
+        <div class="cw-usd">≈ $997.10</div>
+        <div class="wallet-actions"><button class="wa-btn wa-dep" onclick="depositAction('ETH')">Deposit</button><button class="wa-btn wa-wit">Withdraw</button></div>
+      </div>
+      <div class="crypto-wallet-card">
+        <div class="cw-icon">◎</div>
+        <div class="cw-name">Litecoin</div>
+        <div class="cw-amount" id="bal-ltc">10.5920</div>
+        <div class="cw-usd">≈ $997.77</div>
+        <div class="wallet-actions"><button class="wa-btn wa-dep" onclick="depositAction('LTC')">Deposit</button><button class="wa-btn wa-wit">Withdraw</button></div>
+      </div>
+      <div class="crypto-wallet-card">
+        <div class="cw-icon">✕</div>
+        <div class="cw-name">XRP</div>
+        <div class="cw-amount" id="bal-xrp">1,712.37</div>
+        <div class="cw-usd">≈ $996.60</div>
+        <div class="wallet-actions"><button class="wa-btn wa-dep" onclick="depositAction('XRP')">Deposit</button><button class="wa-btn wa-wit">Withdraw</button></div>
+      </div>
+      <div class="crypto-wallet-card">
+        <div class="cw-icon">◉</div>
+        <div class="cw-name">Solana</div>
+        <div class="cw-amount" id="bal-sol">5.5866</div>
+        <div class="cw-usd">≈ $997.73</div>
+        <div class="wallet-actions"><button class="wa-btn wa-dep" onclick="depositAction('SOL')">Deposit</button><button class="wa-btn wa-wit">Withdraw</button></div>
+      </div>
+      <div class="crypto-wallet-card">
+        <div class="cw-icon">$</div>
+        <div class="cw-name">USDT</div>
+        <div class="cw-amount" id="bal-usdt">1,000.00</div>
+        <div class="cw-usd">≈ $1,000.00</div>
+        <div class="wallet-actions"><button class="wa-btn wa-dep" onclick="depositAction('USDT')">Deposit</button><button class="wa-btn wa-wit">Withdraw</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal" id="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="game-area"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="logo">Byte<span style="color:var(--green)">Bets</span></div>
+  <div>Provably Fair · Instant Payouts · 24/7 Support</div>
+  <div class="disclaimer">18+ only. Please gamble responsibly. ByteBets is a demonstration project.</div>
+</footer>
+
+<script>
+  // STATE
+  let balance = 1000;
+  let activeCrypto = 'BTC';
+  const cryptos = ['BTC','ETH','LTC','XRP','SOL','USDT'];
+  let cryptoIdx = 0;
+  const refCode = 'BYTE-7XK9M';
+
+  // NAV
+  function showPage(p) {
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(x=>x.classList.remove('active'));
+    document.getElementById('page-'+p).classList.add('active');
+    document.getElementById('nav-'+p)?.classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  function cycleCrypto() {
+    cryptoIdx = (cryptoIdx+1) % cryptos.length;
+    activeCrypto = cryptos[cryptoIdx];
+    document.getElementById('active-crypto').textContent = activeCrypto;
+  }
+
+  // NOTIFICATION
+  function notify(msg, type='win') {
+    const n = document.getElementById('notif');
+    n.textContent = (type==='win'?'🎉 ':type==='lose'?'💀 ':'ℹ️ ') + msg;
+    n.className = 'notif show ' + type + '-notif';
+    setTimeout(()=>n.classList.remove('show'), 3000);
+  }
+
+  // BALANCE
+  function updateBalance(delta) {
+    balance += delta;
+    document.getElementById('balance-display').textContent = balance.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  }
+
+  // LIVE FEED
+  const fakeUsers = ['crypto_k1ng','luck7block','satoshi99','diamondhands','moon_bet','anon_whale','wagmi_bro','bullrun2x'];
+  const fakeGames = ['Dice Roll','Coin Flip','Crash','Slots','Roulette','Plinko'];
+  const fakeCryptos = ['BTC','ETH','SOL','USDT'];
+  function genFeedItem() {
+    const win = Math.random() > 0.45;
+    const amt = (Math.random()*0.05+0.001).toFixed(4);
+    const mult = win ? (Math.random()*3+1).toFixed(2) : '0.00';
+    const user = fakeUsers[Math.floor(Math.random()*fakeUsers.length)];
+    const game = fakeGames[Math.floor(Math.random()*fakeGames.length)];
+    const c = fakeCryptos[Math.floor(Math.random()*fakeCryptos.length)];
+    return `<div class="bet-item">
+      <span class="bet-user">${user}</span>
+      <span class="bet-game">${game}</span>
+      <span class="bet-amount">${amt} ${c}</span>
+      <span class="bet-payout ${win?'win':'lose'}">${win?'+'+mult+'x':'BUST'}</span>
+    </div>`;
+  }
+  function refreshFeed() {
+    const f = document.getElementById('live-feed');
+    if(!f) return;
+    let html = '';
+    for(let i=0;i<8;i++) html += genFeedItem();
+    f.innerHTML = html;
+  }
+  refreshFeed();
+  setInterval(()=>{ const f=document.getElementById('live-feed'); if(f&&document.getElementById('page-home').classList.contains('active')) { f.insertAdjacentHTML('afterbegin',genFeedItem()); if(f.children.length>12) f.lastChild.remove(); } },2000);
+
+  // MODAL
+  function openGame(game) {
+    document.getElementById('game-area').innerHTML = buildGame(game);
+    document.getElementById('modal').classList.add('open');
+    if(game==='crash') initCrash();
+  }
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    clearInterval(window.crashInterval);
+  }
+  document.getElementById('modal').addEventListener('click', e=>{ if(e.target===document.getElementById('modal')) closeModal(); });
+
+  // BET HELPER
+  function getBet(id) {
+    const v = parseFloat(document.getElementById(id)?.value) || 0;
+    return v;
+  }
+
+  // ===================== GAMES =====================
+
+  function buildGame(game) {
+    const cryptoOpts = cryptos.map(c=>`<option value="${c}"${c===activeCrypto?' selected':''}>${c}</option>`).join('');
+    if(game==='dice') return `
+      <div class="modal-title">🎲 Dice Roll</div>
+      <div class="game-display" id="game-display">
+        <div class="dice-face" id="dice-val">?</div>
+        <div style="color:var(--text-muted);font-size:0.85rem;">Roll the dice</div>
+      </div>
+      <div class="bet-controls">
+        <div class="prediction-row">
+          <button class="pred-btn selected" id="pred-low" onclick="selectPred('low')">⬇ Low (1–3)</button>
+          <button class="pred-btn" id="pred-high" onclick="selectPred('high')">⬆ High (4–6)</button>
+        </div>
+        <div class="bet-row">
+          <input class="bet-input" type="number" id="dice-bet" value="10" min="1" step="1" placeholder="Bet amount">
+          <select class="crypto-select" id="dice-crypto">${cryptoOpts}</select>
+        </div>
+        <div class="bet-quick">
+          <button class="bet-q" onclick="setBet('dice-bet',5)">5</button>
+          <button class="bet-q" onclick="setBet('dice-bet',10)">10</button>
+          <button class="bet-q" onclick="setBet('dice-bet',25)">25</button>
+          <button class="bet-q" onclick="halveBet('dice-bet')">½</button>
+          <button class="bet-q" onclick="doubleBet('dice-bet')">2×</button>
+        </div>
+        <button class="play-btn" onclick="playDice()">ROLL DICE</button>
+      </div>`;
+
+    if(game==='coin') return `
+      <div class="modal-title">🪙 Coin Flip</div>
+      <div class="game-display" id="game-display">
+        <span class="coin" id="coin-icon">🪙</span>
+        <div style="color:var(--text-muted);font-size:0.85rem;">Pick a side</div>
+      </div>
+      <div class="bet-controls">
+        <div class="prediction-row">
+          <button class="pred-btn selected" id="pred-heads" onclick="selectCoin('heads')">⭕ Heads</button>
+          <button class="pred-btn" id="pred-tails" onclick="selectCoin('tails')">🔵 Tails</button>
+        </div>
+        <div class="bet-row">
+          <input class="bet-input" type="number" id="coin-bet" value="10" min="1" step="1">
+          <select class="crypto-select">${cryptoOpts}</select>
+        </div>
+        <div class="bet-quick">
+          <button class="bet-q" onclick="setBet('coin-bet',5)">5</button>
+          <button class="bet-q" onclick="setBet('coin-bet',10)">10</button>
+          <button class="bet-q" onclick="halveBet('coin-bet')">½</button>
+          <button class="bet-q" onclick="doubleBet('coin-bet')">2×</button>
+        </div>
+        <button class="play-btn" onclick="playCoin()">FLIP COIN</button>
+      </div>`;
+
+    if(game==='crash') return `
+      <div class="modal-title">📈 Crash</div>
+      <div class="crash-graph">
+        <div class="crash-line" id="crash-line"></div>
+        <div class="crash-mult" id="crash-mult">1.00×</div>
+      </div>
+      <div id="crash-status" style="text-align:center;font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">Place your bet and watch the multiplier rise. Cash out before it crashes!</div>
+      <div class="bet-controls">
+        <div class="bet-row">
+          <input class="bet-input" type="number" id="crash-bet" value="10" min="1" step="1">
+          <select class="crypto-select">${cryptoOpts}</select>
+        </div>
+        <div class="bet-quick">
+          <button class="bet-q" onclick="setBet('crash-bet',10)">10</button>
+          <button class="bet-q" onclick="setBet('crash-bet',25)">25</button>
+          <button class="bet-q" onclick="halveBet('crash-bet')">½</button>
+          <button class="bet-q" onclick="doubleBet('crash-bet')">2×</button>
+        </div>
+        <button class="play-btn" id="crash-btn" onclick="startCrash()">START GAME</button>
+        <button class="play-btn" id="cashout-btn" onclick="cashoutCrash()" style="display:none;background:var(--green);">CASH OUT</button>
+      </div>`;
+
+    if(game==='slots') return `
+      <div class="modal-title">🎰 Slots</div>
+      <div class="game-display" id="game-display">
+        <div class="slots-reels">
+          <div class="slot-reel" id="s0">🍒</div>
+          <div class="slot-reel" id="s1">🍋</div>
+          <div class="slot-reel" id="s2">🍇</div>
+        </div>
+        <div id="slots-msg" style="color:var(--text-muted);font-size:0.9rem;">Spin to win!</div>
+      </div>
+      <div class="bet-controls">
+        <div class="bet-row">
+          <input class="bet-input" type="number" id="slots-bet" value="10" min="1" step="1">
+          <select class="crypto-select">${cryptoOpts}</select>
+        </div>
+        <div class="bet-quick">
+          <button class="bet-q" onclick="setBet('slots-bet',5)">5</button>
+          <button class="bet-q" onclick="setBet('slots-bet',10)">10</button>
+          <button class="bet-q" onclick="setBet('slots-bet',50)">50</button>
+          <button class="bet-q" onclick="halveBet('slots-bet')">½</button>
+          <button class="bet-q" onclick="doubleBet('slots-bet')">2×</button>
+        </div>
+        <button class="play-btn" id="slots-btn" onclick="playSlots()">SPIN</button>
+      </div>`;
+
+    if(game==='roulette') return `
+      <div class="modal-title">🎡 Roulette</div>
+      <div class="game-display" id="game-display">
+        <span class="roulette-wheel" id="roul-icon">🎡</span>
+        <div id="roul-result" style="color:var(--text-muted);font-size:0.9rem;">Place your bet</div>
+      </div>
+      <div class="bet-controls">
+        <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">Bet Type</div>
+        <div class="roulette-bet-types">
+          <div class="rb-btn selected" id="rb-red" onclick="selectRB('red')">🔴 Red<br><small>2x</small></div>
+          <div class="rb-btn black-btn" id="rb-black" onclick="selectRB('black')">⚫ Black<br><small>2x</small></div>
+          <div class="rb-btn" id="rb-green" onclick="selectRB('green')">🟢 Zero<br><small>35x</small></div>
+          <div class="rb-btn" id="rb-odd" onclick="selectRB('odd')">Odd<br><small>2x</small></div>
+          <div class="rb-btn" id="rb-even" onclick="selectRB('even')">Even<br><small>2x</small></div>
+          <div class="rb-btn" id="rb-hi" onclick="selectRB('hi')">High<br><small>2x</small></div>
+        </div>
+        <div class="bet-row">
+          <input class="bet-input" type="number" id="roul-bet" value="10" min="1" step="1">
+          <select class="crypto-select">${cryptoOpts}</select>
+        </div>
+        <div class="bet-quick">
+          <button class="bet-q" onclick="setBet('roul-bet',5)">5</button>
+          <button class="bet-q" onclick="setBet('roul-bet',25)">25</button>
+          <button class="bet-q" onclick="halveBet('roul-bet')">½</button>
+          <button class="bet-q" onclick="doubleBet('roul-bet')">2×</button>
+        </div>
+        <button class="play-btn" onclick="playRoulette()">SPIN WHEEL</button>
+      </div>`;
+
+    if(game==='plinko') return `
+      <div class="modal-title">🔵 Plinko</div>
+      <div class="plinko-board">
+        <div id="plinko-ball-row" style="height:30px;display:flex;align-items:center;justify-content:center;"><span class="plinko-ball" id="pk-ball" style="opacity:0">🔵</span></div>
+        <div class="plinko-pegs">· · · · · · ·</div>
+        <div class="plinko-pegs" style="letter-spacing:8px;">· · · · · ·</div>
+        <div class="plinko-pegs" style="letter-spacing:6px;">· · · · · · ·</div>
+        <div class="plinko-pegs">· · · · · · ·</div>
+        <div class="plinko-buckets" id="pk-buckets">
+          <div class="plinko-bucket">0.2x</div>
+          <div class="plinko-bucket">0.5x</div>
+          <div class="plinko-bucket hot">1.5x</div>
+          <div class="plinko-bucket hot" style="border-color:var(--green);color:var(--green)">5x</div>
+          <div class="plinko-bucket hot">1.5x</div>
+          <div class="plinko-bucket">0.5x</div>
+          <div class="plinko-bucket">0.2x</div>
+        </div>
+      </div>
+      <div id="plinko-msg" style="text-align:center;color:var(--text-muted);font-size:0.85rem;margin-bottom:1rem;">Drop the ball and watch where it lands!</div>
+      <div class="bet-controls">
+        <div class="bet-row">
+          <input class="bet-input" type="number" id="plinko-bet" value="10" min="1" step="1">
+          <select class="crypto-select">${cryptoOpts}</select>
+        </div>
+        <div class="bet-quick">
+          <button class="bet-q" onclick="setBet('plinko-bet',10)">10</button>
+          <button class="bet-q" onclick="setBet('plinko-bet',25)">25</button>
+          <button class="bet-q" onclick="halveBet('plinko-bet')">½</button>
+          <button class="bet-q" onclick="doubleBet('plinko-bet')">2×</button>
+        </div>
+        <button class="play-btn" id="plinko-btn" onclick="playPlinko()">DROP BALL</button>
+      </div>`;
+  }
+
+  // BET SHORTCUTS
+  function setBet(id, v) { const el=document.getElementById(id); if(el) el.value=v; }
+  function halveBet(id) { const el=document.getElementById(id); if(el) el.value=Math.max(1,Math.floor(parseFloat(el.value)||10)/2); }
+  function doubleBet(id) { const el=document.getElementById(id); if(el) el.value=Math.min(balance,Math.ceil((parseFloat(el.value)||10)*2)); }
+
+  // PRED SELECTORS
+  let dicePred = 'low';
+  function selectPred(p) {
+    dicePred=p;
+    document.getElementById('pred-low').classList.toggle('selected',p==='low');
+    document.getElementById('pred-high').classList.toggle('selected',p==='high');
+  }
+  let coinPred = 'heads';
+  function selectCoin(p) {
+    coinPred=p;
+    document.getElementById('pred-heads').classList.toggle('selected',p==='heads');
+    document.getElementById('pred-tails').classList.toggle('selected',p==='tails');
+  }
+  let roulBet = 'red';
+  function selectRB(p) {
+    roulBet=p;
+    ['red','black','green','odd','even','hi'].forEach(x=>document.getElementById('rb-'+x)?.classList.remove('selected'));
+    document.getElementById('rb-'+p)?.classList.add('selected');
+  }
+
+  // ---- DICE ----
+  function playDice() {
+    const bet = getBet('dice-bet');
+    if(bet<1||bet>balance){notify('Invalid bet amount','info');return;}
+    updateBalance(-bet);
+    const roll = Math.floor(Math.random()*6)+1;
+    const emojis = ['','⚀','⚁','⚂','⚃','⚄','⚅'];
+    document.getElementById('dice-val').textContent = emojis[roll];
+    const win = (dicePred==='low' && roll<=3) || (dicePred==='high' && roll>=4);
+    const disp = document.getElementById('game-display');
+    if(win) {
+      updateBalance(bet*2);
+      disp.innerHTML = `<div class="dice-face">${emojis[roll]}</div><div class="game-result-text win">You Rolled ${roll} — WIN! +${bet} credits</div>`;
+      notify(`Rolled ${roll}! You WIN ${bet} credits!`,'win');
+    } else {
+      disp.innerHTML = `<div class="dice-face">${emojis[roll]}</div><div class="game-result-text lose">You Rolled ${roll} — LOSE</div>`;
+      notify(`Rolled ${roll}. Better luck next time!`,'lose');
+    }
+  }
+
+  // ---- COIN ----
+  function playCoin() {
+    const bet = getBet('coin-bet');
+    if(bet<1||bet>balance){notify('Invalid bet amount','info');return;}
+    updateBalance(-bet);
+    const coin = document.getElementById('coin-icon');
+    coin.classList.add('flip');
+    setTimeout(()=>{ coin.classList.remove('flip'); },700);
+    setTimeout(()=>{
+      const result = Math.random()>0.5?'heads':'tails';
+      const win = result===coinPred;
+      document.getElementById('coin-icon').textContent = result==='heads'?'⭕':'🔵';
+      const disp = document.getElementById('game-display');
+      if(win) {
+        updateBalance(bet*2);
+        disp.innerHTML += `<div class="game-result-text win">It's ${result.toUpperCase()}! WIN +${bet}!</div>`;
+        notify(`${result.toUpperCase()}! You WIN ${bet} credits!`,'win');
+      } else {
+        disp.innerHTML += `<div class="game-result-text lose">It's ${result.toUpperCase()}. LOSE</div>`;
+        notify(`${result.toUpperCase()}! You lose.`,'lose');
+      }
+    },700);
+  }
+
+  // ---- CRASH ----
+  let crashMult = 1.0, crashRunning = false, crashCashed = false, crashBet = 0;
+  function initCrash() { window.crashInterval = null; }
+  function startCrash() {
+    const bet = getBet('crash-bet');
+    if(bet<1||bet>balance){notify('Invalid bet amount','info');return;}
+    crashBet = bet;
+    updateBalance(-bet);
+    crashMult = 1.0; crashRunning = true; crashCashed = false;
+    const crashAt = Math.random()<0.3 ? (1+Math.random()) : (1.5+Math.random()*8);
+    document.getElementById('crash-btn').style.display='none';
+    document.getElementById('cashout-btn').style.display='block';
+    document.getElementById('crash-status').textContent = 'Game running... Cash out!';
+    const line = document.getElementById('crash-line');
+    const multEl = document.getElementById('crash-mult');
+    multEl.className = 'crash-mult';
+    window.crashInterval = setInterval(()=>{
+      crashMult += crashMult * 0.05;
+      const pct = Math.min(90, (crashMult-1)*15);
+      line.style.width = pct+'%';
+      multEl.textContent = crashMult.toFixed(2)+'×';
+      if(crashMult >= crashAt) {
+        clearInterval(window.crashInterval);
+        crashRunning = false;
+        multEl.className = 'crash-mult crashed';
+        multEl.textContent = 'BUST!';
+        document.getElementById('cashout-btn').style.display='none';
+        document.getElementById('crash-btn').style.display='block';
+        if(!crashCashed) {
+          document.getElementById('crash-status').textContent = `Crashed at ${crashAt.toFixed(2)}×. You lost ${bet} credits.`;
+          notify(`Crashed at ${crashAt.toFixed(2)}×!`,'lose');
+        }
+      }
+    },100);
+  }
+  function cashoutCrash() {
+    if(!crashRunning||crashCashed) return;
+    crashCashed = true; clearInterval(window.crashInterval);
+    const winAmt = (crashBet * crashMult).toFixed(2);
+    updateBalance(parseFloat(winAmt));
+    document.getElementById('cashout-btn').style.display='none';
+    document.getElementById('crash-btn').style.display='block';
+    document.getElementById('crash-status').textContent = `Cashed out at ${crashMult.toFixed(2)}×! Won ${winAmt} credits!`;
+    notify(`Cashed out at ${crashMult.toFixed(2)}×! +${winAmt} credits`,'win');
+  }
+
+  // ---- SLOTS ----
+  const slotSymbols = ['🍒','🍋','🍇','🔔','⭐','💎','7️⃣'];
+  const slotWeights = [30,25,20,12,7,4,2];
+  function randSlot() {
+    const total = slotWeights.reduce((a,b)=>a+b,0);
+    let r = Math.random()*total;
+    for(let i=0;i<slotWeights.length;i++) { r-=slotWeights[i]; if(r<=0) return slotSymbols[i]; }
+    return slotSymbols[0];
+  }
+  function playSlots() {
+    const bet = getBet('slots-bet');
+    if(bet<1||bet>balance){notify('Invalid bet','info');return;}
+    updateBalance(-bet);
+    document.getElementById('slots-btn').disabled=true;
+    ['s0','s1','s2'].forEach(id=>document.getElementById(id).classList.add('spinning'));
+    let spins = 0;
+    const iv = setInterval(()=>{
+      ['s0','s1','s2'].forEach(id=>{ document.getElementById(id).textContent=randSlot(); });
+      spins++;
+    },80);
+    setTimeout(()=>{
+      clearInterval(iv);
+      const r = [randSlot(),randSlot(),randSlot()];
+      ['s0','s1','s2'].forEach((id,i)=>{ const el=document.getElementById(id); el.textContent=r[i]; el.classList.remove('spinning'); });
+      document.getElementById('slots-btn').disabled=false;
+      let mult=0, msg='';
+      if(r[0]===r[1]&&r[1]===r[2]) {
+        if(r[0]==='💎'){mult=50;msg='💎 JACKPOT! 50×!';}
+        else if(r[0]==='7️⃣'){mult=25;msg='7️⃣ MEGA WIN 25×!';}
+        else if(r[0]==='⭐'){mult=10;msg='⭐ BIG WIN 10×!';}
+        else { mult=3; msg='3 of a kind! 3×!'; }
+      } else if(r[0]===r[1]||r[1]===r[2]||r[0]===r[2]) { mult=1.5; msg='Pair! 1.5×'; }
+      if(mult>0) { updateBalance(bet*mult); document.getElementById('slots-msg').innerHTML=`<span class="win">${msg} +${(bet*mult).toFixed(0)}</span>`; notify(msg,'win'); }
+      else { document.getElementById('slots-msg').innerHTML=`<span class="lose">No match. Better luck!</span>`; notify('No match this time.','lose'); }
+    },1500);
+  }
+
+  // ---- ROULETTE ----
+  function playRoulette() {
+    const bet = getBet('roul-bet');
+    if(bet<1||bet>balance){notify('Invalid bet','info');return;}
+    updateBalance(-bet);
+    const icon = document.getElementById('roul-icon');
+    icon.textContent='🎡';
+    let spins=0;
+    const iv = setInterval(()=>{ icon.textContent=['🎡','🎠','🎡','🎠'][spins%4]; spins++; },120);
+    setTimeout(()=>{
+      clearInterval(iv);
+      const num = Math.floor(Math.random()*37);
+      const red = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+      const isRed = red.includes(num);
+      const color = num===0?'green':(isRed?'red':'black');
+      icon.textContent = num===0?'🟢':(isRed?'🔴':'⚫');
+      let win=false, mult=2;
+      if(roulBet==='red'&&color==='red'){win=true;}
+      else if(roulBet==='black'&&color==='black'){win=true;}
+      else if(roulBet==='green'&&num===0){win=true;mult=35;}
+      else if(roulBet==='odd'&&num!==0&&num%2!==0){win=true;}
+      else if(roulBet==='even'&&num!==0&&num%2===0){win=true;}
+      else if(roulBet==='hi'&&num>=19){win=true;}
+      const res = document.getElementById('roul-result');
+      if(win) { updateBalance(bet*mult); res.innerHTML=`<span class="win">Number ${num} ${color.toUpperCase()}! WIN ${mult}×! +${(bet*mult).toFixed(0)}</span>`; notify(`Number ${num}! WIN ${mult}×!`,'win'); }
+      else { res.innerHTML=`<span class="lose">Number ${num} ${color.toUpperCase()}. LOSE</span>`; notify(`Number ${num}. Not your color.`,'lose'); }
+    },1500);
+  }
+
+  // ---- PLINKO ----
+  const plinkoBuckets = [0.2,0.5,1.5,5,1.5,0.5,0.2];
+  function playPlinko() {
+    const bet = getBet('plinko-bet');
+    if(bet<1||bet>balance){notify('Invalid bet','info');return;}
+    updateBalance(-bet);
+    document.getElementById('plinko-btn').disabled=true;
+    const ball = document.getElementById('pk-ball');
+    ball.style.opacity='1';
+    setTimeout(()=>{
+      const idx = Math.floor(Math.random()*7);
+      const mult = plinkoBuckets[idx];
+      document.querySelectorAll('.plinko-bucket').forEach((b,i)=>b.classList.toggle('hot',i===idx));
+      document.getElementById('plinko-btn').disabled=false;
+      const won = bet*mult;
+      updateBalance(won);
+      const msg = document.getElementById('plinko-msg');
+      if(mult>=1.5) { msg.innerHTML=`<span class="win">Landed on ${mult}×! +${won.toFixed(0)} credits!</span>`; notify(`Plinko ${mult}×! +${won.toFixed(0)}`,'win'); }
+      else { msg.innerHTML=`<span class="lose">Landed on ${mult}×. -${(bet-won).toFixed(0)} credits</span>`; notify(`Plinko ${mult}×. Unlucky!`,'lose'); }
+    },1200);
+  }
+
+  // ---- REFERRAL ----
+  function copyRefCode() {
+    navigator.clipboard?.writeText(refCode).catch(()=>{});
+    notify('Referral code copied!','info');
+    document.querySelector('.copy-btn').textContent='Copied!';
+    setTimeout(()=>document.querySelector('.copy-btn').textContent='Copy Code',2000);
+  }
+  function shareRef(platform) { notify(`Share link copied for ${platform}!`,'info'); }
+  function applyRefCode() {
+    const v = document.getElementById('ref-input').value.trim().toUpperCase();
+    if(v.startsWith('BYTE-')&&v.length>=8) { notify(`Referral code ${v} applied! +50 bonus credits`,'win'); updateBalance(50); document.getElementById('ref-input').value=''; }
+    else { notify('Invalid referral code.','info'); }
+  }
+
+  // ---- WALLET ----
+  function depositAction(c) { notify(`Deposit address for ${c} copied to clipboard!`,'info'); }
+  function withdrawAction(c) { notify(`Withdraw ${c} — enter your wallet address.`,'info'); }
+</script>
+</body>
+</html>
